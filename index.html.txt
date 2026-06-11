@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#1a3a1a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="EcoRide"/>
+<title>EcoRide — Green Travel Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg-deep: #0d1f0d;
+  --bg-dark: #122012;
+  --bg-card: #1a2e1a;
+  --green-vivid: #4ade80;
+  --green-mid: #22c55e;
+  --green-deep: #16a34a;
+  --green-ghost: rgba(74,222,128,0.12);
+  --green-border: rgba(74,222,128,0.25);
+  --teal: #2dd4bf;
+  --teal-dim: rgba(45,212,191,0.15);
+  --amber: #fbbf24;
+  --red-soft: #f87171;
+  --text-primary: #f0fdf0;
+  --text-secondary: #86efac;
+  --text-muted: #4ade8077;
+  --border: rgba(74,222,128,0.18);
+  --font: 'Outfit', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg-deep);
+  font-family: var(--font);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(34,197,94,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 100%, rgba(45,212,191,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.app {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  max-width: 480px; margin: 0 auto;
+  z-index: 1;
+}
+
+.status-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px 8px;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.status-logo {
+  font-family: var(--font); font-weight: 700; font-size: 13px;
+  letter-spacing: 3px; color: var(--green-vivid);
+}
+
+.lang-selector {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.bottom-nav {
+  display: flex;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 10px 4px 14px;
+  cursor: pointer; border: none; background: none;
+  color: var(--text-muted); font-family: var(--font);
+  transition: color 0.2s;
+  position: relative;
+}
+
+.nav-item.active { color: var(--green-vivid); }
+.nav-item.active::before {
+  content: ''; position: absolute; top: 0; left: 20%; right: 20%;
+  height: 2px; background: var(--green-vivid);
+  border-radius: 0 0 2px 2px;
+}
+
+.nav-icon { font-size: 20px; margin-bottom: 3px; }
+.nav-label { font-size: 10px; font-weight: 500; }
+
+.screens { flex: 1; overflow: hidden; position: relative; }
+
+.screen {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 16px 16px 24px;
+  display: none;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.screen::-webkit-scrollbar { display: none; }
+.screen.active { display: block; }
+
+.sec-title {
+  font-size: 22px; font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.sec-sub {
+  font-size: 13px; color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.transport-bar {
+  display: flex; gap: 8px;
+  margin-bottom: 16px; overflow-x: auto;
+  scrollbar-width: none;
+}
+.transport-bar::-webkit-scrollbar { display: none; }
+
+.t-chip {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.t-chip.active {
+  background: var(--green-ghost);
+  border-color: var(--green-vivid);
+  color: var(--green-vivid);
+}
+
+.ticket-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ticket-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ticket-card:hover {
+  border-color: var(--green-vivid);
+  transform: translateY(-2px);
+}
+
+.ticket-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.ticket-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.ticket-price {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.ticket-co2 {
+  font-size: 10px;
+  color: var(--green-vivid);
+  margin-bottom: 8px;
+}
+
+.btn-buy {
+  width: 100%;
+  padding: 8px;
+  background: var(--green-deep);
+  border: 1px solid var(--green-mid);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-buy:hover { background: var(--green-mid); }
+
+.btn-primary {
+  width: 100%; padding: 15px;
+  border-radius: var(--radius);
+  background: var(--green-deep);
+  border: 1px solid var(--green-mid);
+  color: var(--text-primary);
+  font-family: var(--font); font-size: 15px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.5px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+
+.btn-primary:hover { background: var(--green-mid); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-secondary {
+  width: 100%; padding: 13px;
+  border-radius: var(--radius);
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s;
+  margin-bottom: 12px;
+}
+
+.trips-title {
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+  letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.trip-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+
+.trip-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+
+.trip-info { flex: 1; }
+.trip-info p { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.trip-leaves {
+  font-size: 13px; font-weight: 600;
+  color: var(--green-vivid);
+}
+
+.profile-header {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--green-dim);
+  border: 2px solid var(--green-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: var(--green-vivid);
+  flex-shrink: 0;
+}
+
+.profile-info p { font-size: 12px; color: var(--text-secondary); }
+.profile-info h2 { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+
+.leaf-badge {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 6px;
+  background: var(--green-ghost);
+  border: 1px solid var(--green-border);
+  border-radius: 100px; padding: 8px 14px;
+}
+
+.impact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+
+.impact-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.impact-num { font-family: var(--mono); font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+.impact-num.teal { color: var(--teal); }
+.impact-num.green { color: var(--green-vivid); }
+.impact-lbl { font-size: 11px; color: var(--text-muted); }
+
+.reward-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+
+.reward-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.reward-card:hover { border-color: var(--green-border); }
+.reward-card.locked { opacity: 0.5; cursor: not-allowed; }
+
+.reward-emoji { font-size: 28px; margin-bottom: 8px; }
+.reward-title { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+.reward-cost { font-family: var(--mono); font-size: 11px; font-weight: 600; }
+.reward-cost.can { color: var(--green-vivid); }
+.reward-cost.cant { color: var(--text-muted); }
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8);
+  z-index: 100;
+  display: none;
+  align-items: flex-end;
+  padding: 16px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-content {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-size: 20px; font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.modal-close {
+  position: absolute; top: 12px; right: 12px;
+  background: none; border: none;
+  font-size: 24px; cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.onboard-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: var(--bg-deep);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px;
+  text-align: center;
+}
+
+.onboard-logo { font-size: 64px; margin-bottom: 16px; }
+.onboard-title { font-size: 32px; font-weight: 700; color: var(--green-vivid); margin-bottom: 8px; }
+.onboard-tagline { font-size: 15px; color: var(--text-secondary); margin-bottom: 32px; }
+
+.onboard-input {
+  width: 100%; padding: 14px 16px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text-primary);
+  font-family: var(--font); font-size: 15px;
+  margin-bottom: 12px; outline: none;
+}
+
+.onboard-input:focus { border-color: var(--green-border); }
+
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 100px; padding: 10px 20px;
+  font-size: 13px; font-weight: 500; color: var(--text-primary);
+  z-index: 200; opacity: 0; transition: all 0.3s;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { color: var(--green-vivid); }
+
+.ticket-list {
+  margin-bottom: 16px;
+}
+
+.purchased-ticket {
+  background: var(--bg-card);
+  border: 1px solid var(--green-border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ticket-info {
+  flex: 1;
+}
+
+.ticket-info-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.ticket-info-date {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.ticket-status {
+  font-size: 11px;
+  color: var(--green-vivid);
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<div class="onboard-overlay" id="onboard">
+  <div class="onboard-logo">🌿</div>
+  <div class="onboard-title">EcoRide</div>
+  <div class="onboard-tagline" data-i18n="welcome_msg">Track your green journeys.<br/>Earn leaves. Protect the planet.</div>
+  <input class="onboard-input" id="onboard-name" data-i18n-placeholder="name_placeholder" placeholder="Your name" maxlength="24"/>
+  <input class="onboard-input" id="onboard-team" data-i18n-placeholder="team_placeholder" placeholder="Team name (optional)" maxlength="32"/>
+  <button class="btn-primary" onclick="startApp()" style="margin-bottom:0">
+    🌱 <span data-i18n="begin">Begin Journey</span>
+  </button>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <div class="status-bar">
+    <span id="status-time">9:41</span>
+    <span class="status-logo">EcoRide</span>
+    <select class="lang-selector" onchange="changeLanguage(this.value)">
+      <option value="en">🇺🇸 English</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="vi">🇻🇳 Tiếng Việt</option>
+    </select>
+  </div>
+
+  <div class="screens">
+    <!-- TICKETS SCREEN -->
+    <div class="screen active" id="screen-tickets">
+      <div class="sec-title" data-i18n="buy_tickets">Buy Tickets</div>
+      <div class="sec-sub" data-i18n="buy_tickets_sub">Purchase eco-friendly transport tickets</div>
+
+      <div class="transport-bar">
+        <div class="t-chip active" onclick="filterTickets('all')" data-filter="all" data-i18n="all_tickets">All</div>
+        <div class="t-chip" onclick="filterTickets('metro')" data-filter="metro">🚇 <span data-i18n="metro">Metro</span></div>
+        <div class="t-chip" onclick="filterTickets('bus')" data-filter="bus">🚌 <span data-i18n="bus">Bus</span></div>
+        <div class="t-chip" onclick="filterTickets('bike')" data-filter="bike">🚲 <span data-i18n="bike">Bicycle</span></div>
+        <div class="t-chip" onclick="filterTickets('walk')" data-filter="walk">🚶 <span data-i18n="walk">Walk</span></div>
+      </div>
+
+      <div id="tickets-grid" class="ticket-grid"></div>
+
+      <div class="trips-title" data-i18n="my_tickets">My Tickets</div>
+      <div id="my-tickets" class="ticket-list">
+        <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px" data-i18n="no_tickets">No tickets purchased yet</div>
+      </div>
+    </div>
+
+    <!-- JOURNEY SCREEN -->
+    <div class="screen" id="screen-journey">
+      <div class="sec-title" data-i18n="active_journey">Active Journey</div>
+      <div class="sec-sub" data-i18n="track_journey">Track your current eco journey</div>
+
+      <div id="journey-active" style="display:none">
+        <div class="card">
+          <div style="font-size:13px;font-weight:600;color:var(--green-vivid);margin-bottom:8px" data-i18n="journey_active">Journey Active</div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px" id="journey-mode">Metro</div>
+          <div style="font-family:var(--mono);font-size:20px;color:var(--green-vivid);font-weight:700" id="journey-timer">00:00</div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase" data-i18n="stats">Stats</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <div style="font-size:18px;font-weight:700;color:var(--text-primary)" id="stat-dist">0.0</div>
+              <div style="font-size:10px;color:var(--text-muted)" data-i18n="distance">Distance (km)</div>
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:700;color:var(--green-vivid)" id="stat-leaves">0</div>
+              <div style="font-size:10px;color:var(--text-muted)" data-i18n="leaves_earned">Leaves Earned</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="endJourney()" style="background:var(--red-soft);border-color:var(--red-soft);margin-bottom:8px">
+          ⏹ <span data-i18n="end_journey">End Journey</span>
+        </button>
+      </div>
+
+      <div id="journey-idle" style="text-align:center;padding:40px 20px;color:var(--text-muted)">
+        <div style="font-size:48px;margin-bottom:16px">🗺️</div>
+        <div style="font-size:14px" data-i18n="no_journey">No active journey. Purchase a ticket to start tracking.</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SCREEN -->
+    <div class="screen" id="screen-dashboard">
+      <div class="profile-header">
+        <div class="avatar" id="dash-avatar">?</div>
+        <div class="profile-info">
+          <p data-i18n="welcome">Welcome back</p>
+          <h2 id="dash-name">Rider</h2>
+        </div>
+        <div class="leaf-badge">
+          <span>🌿</span>
+          <span id="dash-leaves">0</span>
+        </div>
+      </div>
+
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div class="impact-num teal" id="d-co2">0.0</div>
+          <div class="impact-lbl" data-i18n="co2_saved">kg CO₂ saved</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-num green" id="d-trips">0</div>
+          <div class="impact-lbl" data-i18n="journeys">eco journeys</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REWARDS SCREEN -->
+    <div class="screen" id="screen-rewards">
+      <div class="sec-title" data-i18n="rewards_store">Rewards Store</div>
+      <div class="sec-sub" data-i18n="redeem_rewards">Redeem your leaves for eco-friendly rewards</div>
+
+      <div style="text-align:center;padding:20px;background:var(--bg-card);border-radius:var(--radius);margin-bottom:16px;border:1px solid var(--border)">
+        <div style="font-size:36px;margin-bottom:8px">🌿</div>
+        <div style="font-family:var(--mono);font-size:36px;font-weight:700;color:var(--green-vivid)" id="rew-leaves">0</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:4px" data-i18n="leaves_available">Leaves Available</div>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px" data-i18n="eco_rewards">Eco Rewards</div>
+      <div class="reward-grid" id="reward-grid"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="switchScreen('tickets',this)">
+      <div class="nav-icon">🎫</div>
+      <div class="nav-label" data-i18n="tickets">Tickets</div>
+    </button>
+    <button class="nav-item" onclick="switchScreen('journey',this)">
+      <div class="nav-icon">🗺️</div>
+      <div class="nav-label" data-i18n="journey">Journey</div>
+    </button>
+    <button class="nav-item" onclick="switchScreen('dashboard',this)">
+      <div class="nav-icon">🌿</div>
+      <div class="nav-label" data-i18n="dashboard">Dashboard</div>
+    </button>
+    <button class="nav-item" onclick="switchScreen('rewards',this)">
+      <div class="nav-icon">🎁</div>
+      <div class="nav-label" data-i18n="rewards">Rewards</div>
+    </button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ticket-modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeTicketModal()">✕</button>
+    <div class="modal-title" id="modal-ticket-name"></div>
+    <div id="modal-ticket-details"></div>
+    <button class="btn-primary" onclick="purchaseTicket()" style="margin-top:16px">
+      💳 <span data-i18n="purchase">Purchase</span>
+    </button>
+    <button class="btn-secondary" onclick="closeTicketModal()">
+      <span data-i18n="cancel">Cancel</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Multi-language support
+const translations = {
+  en: {
+    welcome_msg: "Track your green journeys.<br/>Earn leaves. Protect the planet.",
+    name_placeholder: "Your name",
+    team_placeholder: "Team name (optional)",
+    begin: "Begin Journey",
+    buy_tickets: "Buy Tickets",
+    buy_tickets_sub: "Purchase eco-friendly transport tickets",
+    all_tickets: "All",
+    metro: "Metro",
+    bus: "Bus",
+    bike: "Bicycle",
+    walk: "Walk",
+    my_tickets: "My Tickets",
+    no_tickets: "No tickets purchased yet",
+    active_journey: "Active Journey",
+    track_journey: "Track your current eco journey",
+    journey_active: "🌿 Journey Active",
+    stats: "Stats",
+    distance: "Distance (km)",
+    leaves_earned: "Leaves Earned",
+    end_journey: "End Journey",
+    no_journey: "No active journey. Purchase a ticket to start tracking.",
+    welcome: "Welcome back",
+    co2_saved: "kg CO₂ saved",
+    journeys: "eco journeys",
+    rewards_store: "Rewards Store",
+    redeem_rewards: "Redeem your leaves for eco-friendly rewards",
+    leaves_available: "Leaves Available",
+    eco_rewards: "Eco Rewards",
+    tickets: "Tickets",
+    journey: "Journey",
+    dashboard: "Dashboard",
+    rewards: "Rewards",
+    purchase: "Purchase",
+    cancel: "Cancel",
+    ticket_price: "Price",
+    co2_per_journey: "CO₂ per journey",
+    leaves_per_trip: "Leaves per trip",
+    purchased_at: "Purchased at",
+    active: "Active",
+    used: "Used",
+  },
+  es: {
+    welcome_msg: "Rastrea tus viajes ecológicos.<br/>Gana hojas. Protege el planeta.",
+    name_placeholder: "Tu nombre",
+    team_placeholder: "Nombre del equipo (opcional)",
+    begin: "Comenzar Viaje",
+    buy_tickets: "Comprar Boletos",
+    buy_tickets_sub: "Compra boletos de transporte ecológico",
+    all_tickets: "Todos",
+    metro: "Metro",
+    bus: "Autobús",
+    bike: "Bicicleta",
+    walk: "Caminar",
+    my_tickets: "Mis Boletos",
+    no_tickets: "Aún no hay boletos comprados",
+    active_journey: "Viaje Activo",
+    track_journey: "Rastrea tu viaje ecológico actual",
+    journey_active: "🌿 Viaje Activo",
+    stats: "Estadísticas",
+    distance: "Distancia (km)",
+    leaves_earned: "Hojas Ganadas",
+    end_journey: "Finalizar Viaje",
+    no_journey: "Sin viaje activo. Compra un boleto para comenzar.",
+    welcome: "Bienvenido de vuelta",
+    co2_saved: "kg CO₂ ahorrados",
+    journeys: "viajes ecológicos",
+    rewards_store: "Tienda de Recompensas",
+    redeem_rewards: "Canjea tus hojas por recompensas ecológicas",
+    leaves_available: "Hojas Disponibles",
+    eco_rewards: "Recompensas Ecológicas",
+    tickets: "Boletos",
+    journey: "Viaje",
+    dashboard: "Panel",
+    rewards: "Recompensas",
+    purchase: "Comprar",
+    cancel: "Cancelar",
+    ticket_price: "Precio",
+    co2_per_journey: "CO₂ por viaje",
+    leaves_per_trip: "Hojas por viaje",
+    purchased_at: "Comprado en",
+    active: "Activo",
+    used: "Usado",
+  },
+  fr: {
+    welcome_msg: "Suivez vos trajets écologiques.<br/>Gagnez des feuilles. Protégez la planète.",
+    name_placeholder: "Votre nom",
+    team_placeholder: "Nom de l'équipe (optionnel)",
+    begin: "Commencer",
+    buy_tickets: "Acheter des Billets",
+    buy_tickets_sub: "Achetez des billets de transport écologiques",
+    all_tickets: "Tous",
+    metro: "Métro",
+    bus: "Bus",
+    bike: "Vélo",
+    walk: "Marche",
+    my_tickets: "Mes Billets",
+    no_tickets: "Aucun billet acheté pour le moment",
+    active_journey: "Trajet Actif",
+    track_journey: "Suivez votre trajet écologique actuel",
+    journey_active: "🌿 Trajet Actif",
+    stats: "Statistiques",
+    distance: "Distance (km)",
+    leaves_earned: "Feuilles Gagnées",
+    end_journey: "Terminer le Trajet",
+    no_journey: "Pas de trajet actif. Achetez un billet pour commencer.",
+    welcome: "Bienvenue",
+    co2_saved: "kg CO₂ économisés",
+    journeys: "trajets écologiques",
+    rewards_store: "Magasin de Récompenses",
+    redeem_rewards: "Échangez vos feuilles contre des récompenses écologiques",
+    leaves_available: "Feuilles Disponibles",
+    eco_rewards: "Récompenses Écologiques",
+    tickets: "Billets",
+    journey: "Trajet",
+    dashboard: "Tableau de Bord",
+    rewards: "Récompensas",
+    purchase: "Acheter",
+    cancel: "Annuler",
+    ticket_price: "Prix",
+    co2_per_journey: "CO₂ par trajet",
+    leaves_per_trip: "Feuilles par trajet",
+    purchased_at: "Acheté le",
+    active: "Actif",
+    used: "Utilisé",
+  },
+  vi: {
+    welcome_msg: "Theo dõi các chuyến đi xanh của bạn.<br/>Kiếm lá. Bảo vệ hành tinh.",
+    name_placeholder: "Tên của bạn",
+    team_placeholder: "Tên nhóm (tùy chọn)",
+    begin: "Bắt Đầu",
+    buy_tickets: "Mua Vé",
+    buy_tickets_sub: "Mua vé giao thông thân thiện với môi trường",
+    all_tickets: "Tất Cả",
+    metro: "Tàu Điện",
+    bus: "Xe Buýt",
+    bike: "Xe Đạp",
+    walk: "Đi Bộ",
+    my_tickets: "Vé Của Tôi",
+    no_tickets: "Chưa mua vé nào",
+    active_journey: "Chuyến Đi Hiện Tại",
+    track_journey: "Theo dõi chuyến đi xanh hiện tại của bạn",
+    journey_active: "🌿 Chuyến Đi Đang Hoạt Động",
+    stats: "Thống Kê",
+    distance: "Khoảng Cách (km)",
+    leaves_earned: "Lá Kiếm Được",
+    end_journey: "Kết Thúc Chuyến Đi",
+    no_journey: "Không có chuyến đi nào. Mua vé để bắt đầu.",
+    welcome: "Chào mừng trở lại",
+    co2_saved: "kg CO₂ tiết kiệm",
+    journeys: "chuyến đi xanh",
+    rewards_store: "Cửa Hàng Phần Thưởng",
+    redeem_rewards: "Đổi lá của bạn lấy phần thưởng thân thiện với môi trường",
+    leaves_available: "Lá Có Sẵn",
+    eco_rewards: "Phần Thưởng Xanh",
+    tickets: "Vé",
+    journey: "Chuyến Đi",
+    dashboard: "Bảng Điều Khiển",
+    rewards: "Phần Thưởng",
+    purchase: "Mua",
+    cancel: "Hủy",
+    ticket_price: "Giá",
+    co2_per_journey: "CO₂ mỗi chuyến",
+    leaves_per_trip: "Lá mỗi chuyến",
+    purchased_at: "Mua lúc",
+    active: "Hoạt Động",
+    used: "Đã Sử Dụng",
+  },
+};
+
+let currentLang = 'en';
+
+// Ticket data
+const TICKET_DATA = {
+  metro_single: {
+    icon: '🚇',
+    type: 'metro',
+    name_en: 'Metro Single Trip',
+    name_es: 'Viaje Único Metro',
+    name_fr: 'Trajet Unique Métro',
+    name_vi: 'Một Chuyến Tàu Điện',
+    price: 50,
+    co2: 0.021,
+    leaves: 3,
+  },
+  metro_pass: {
+    icon: '🚇',
+    type: 'metro',
+    name_en: 'Metro 10-Trip Pass',
+    name_es: 'Pase 10 Viajes Metro',
+    name_fr: 'Pass 10 Trajets Métro',
+    name_vi: 'Thẻ 10 Chuyến Tàu',
+    price: 450,
+    co2: 0.021,
+    leaves: 3,
+  },
+  bus_single: {
+    icon: '🚌',
+    type: 'bus',
+    name_en: 'Bus Single Trip',
+    name_es: 'Viaje Único Autobús',
+    name_fr: 'Trajet Unique Bus',
+    name_vi: 'Một Chuyến Xe Buýt',
+    price: 30,
+    co2: 0.089,
+    leaves: 2,
+  },
+  bus_pass: {
+    icon: '🚌',
+    type: 'bus',
+    name_en: 'Bus 20-Trip Pass',
+    name_es: 'Pase 20 Viajes Autobús',
+    name_fr: 'Pass 20 Trajets Bus',
+    name_vi: 'Thẻ 20 Chuyến Xe',
+    price: 500,
+    co2: 0.089,
+    leaves: 2,
+  },
+  bike_daily: {
+    icon: '🚲',
+    type: 'bike',
+    name_en: 'Bike Daily Pass',
+    name_es: 'Pase Diario Bicicleta',
+    name_fr: 'Pass Journalier Vélo',
+    name_vi: 'Thẻ Ngày Xe Đạp',
+    price: 100,
+    co2: 0.000,
+    leaves: 5,
+  },
+  walk_day: {
+    icon: '🚶',
+    type: 'walk',
+    name_en: 'Walk Tracker Day',
+    name_es: 'Día Rastreador Caminata',
+    name_fr: 'Jour Suivi Marche',
+    name_vi: 'Ngày Theo Dõi Đi Bộ',
+    price: 20,
+    co2: 0.000,
+    leaves: 4,
+  },
+};
+
+const REWARDS = [
+  { id:'bottle', emoji:'♻️', title_en:'Bamboo Water Bottle', title_es:'Botella Bambú', title_fr:'Bouteille Bambou', title_vi:'Chai Nước Tre', cost:800 },
+  { id:'tree', emoji:'🌱', title_en:'Plant a Real Tree', title_es:'Plantar Árbol Real', title_fr:'Planter un Vrai Arbre', title_vi:'Trồng Cây Thật', cost:500 },
+  { id:'pass', emoji:'🎟️', title_en:'Free Metro Pass', title_es:'Pase Metro Gratis', title_fr:'Pass Métro Gratuit', title_vi:'Thẻ Tàu Miễn Phí', cost:1200 },
+  { id:'ev', emoji:'⚡', title_en:'EV Bike Credit', title_es:'Crédito Bike EV', title_fr:'Crédit Vélo EV', title_vi:'Tín Dụng Xe EV', cost:2500 },
+];
+
+// State
+let state = {
+  user: { name: '', team: '', initials: '' },
+  leaves: 100,
+  totalCO2Saved: 0,
+  totalTrips: 0,
+  tickets: [],
+  journeys: [],
+};
+
+let journeyState = null;
+let journeyStartTime = null;
+let journeyTimerInterval = null;
+let selectedTicketId = null;
+
+// Translation functions
+function t(key) {
+  return translations[currentLang][key] || key;
+}
+
+function updateTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.innerHTML = t(key);
+  });
+  
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    el.placeholder = t(key);
+  });
+}
+
+function changeLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('ecoride-lang', lang);
+  updateTranslations();
+  renderTickets();
+  renderRewards();
+}
+
+// Initialize
+function init() {
+  currentLang = localStorage.getItem('ecoride-lang') || 'en';
+  document.querySelector('.lang-selector').value = currentLang;
+  loadState();
+  updateClock();
+  setInterval(updateClock, 1000);
+  updateTranslations();
+  if (state.user.name) {
+    showApp();
+  }
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('status-time').textContent = 
+    now.getHours().toString().padStart(2,'0') + ':' + 
+    now.getMinutes().toString().padStart(2,'0');
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('ecoride-state');
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch(e) {}
+}
+
+function saveState() {
+  try { localStorage.setItem('ecoride-state', JSON.stringify(state)); } catch(e) {}
+}
+
+function startApp() {
+  const name = document.getElementById('onboard-name').value.trim();
+  const team = document.getElementById('onboard-team').value.trim();
+  if (!name) { showToast('Please enter your name 😊'); return; }
+  state.user.name = name;
+  state.user.team = team || 'Solo Rider';
+  state.user.initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  saveState();
+  showApp();
+}
+
+function showApp() {
+  document.getElementById('onboard').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  updateAllUI();
+}
+
+function switchScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'dashboard') updateDashboard();
+}
+
+function filterTickets(type) {
+  document.querySelectorAll('.t-chip').forEach(c => c.classList.remove('active'));
+  event.target.closest('.t-chip').classList.add('active');
+  renderTickets(type);
+}
+
+function renderTickets(filter = 'all') {
+  const grid = document.getElementById('tickets-grid');
+  let tickets = Object.entries(TICKET_DATA);
+  
+  if (filter !== 'all') {
+    tickets = tickets.filter(([_, t]) => t.type === filter);
+  }
+  
+  grid.innerHTML = tickets.map(([id, ticket]) => {
+    const nameKey = `name_${currentLang}`;
+    const name = ticket[nameKey] || ticket.name_en;
+    return `
+      <div class="ticket-card" onclick="openTicketModal('${id}')">
+        <div class="ticket-icon">${ticket.icon}</div>
+        <div class="ticket-name">${name}</div>
+        <div class="ticket-price">💰 ${ticket.price}</div>
+        <div class="ticket-co2">🌍 ${ticket.co2} kg CO₂</div>
+        <div class="ticket-co2">🌿 ${ticket.leaves} per trip</div>
+        <button class="btn-buy" onclick="event.stopPropagation(); openTicketModal('${id}')">
+          ${t('purchase')}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function openTicketModal(ticketId) {
+  selectedTicketId = ticketId;
+  const ticket = TICKET_DATA[ticketId];
+  const nameKey = `name_${currentLang}`;
+  const name = ticket[nameKey] || ticket.name_en;
+  
+  document.getElementById('modal-ticket-name').textContent = name;
+  document.getElementById('modal-ticket-details').innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-size:32px;text-align:center;margin-bottom:12px">${ticket.icon}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">${t('ticket_price')}</div>
+          <div style="font-size:18px;font-weight:700;color:var(--text-primary)">💰 ${ticket.price}</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">${t('leaves_per_trip')}</div>
+          <div style="font-size:18px;font-weight:700;color:var(--green-vivid)">🌿 ${ticket.leaves}</div>
+        </div>
+        <div style="grid-column:1/-1">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">${t('co2_per_journey')}</div>
+          <div style="font-size:18px;font-weight:700;color:var(--teal)">${ticket.co2} kg</div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('ticket-modal').classList.add('open');
+}
+
+function closeTicketModal() {
+  document.getElementById('ticket-modal').classList.remove('open');
+  selectedTicketId = null;
+}
+
+function purchaseTicket() {
+  if (!selectedTicketId) return;
+  
+  const ticket = TICKET_DATA[selectedTicketId];
+  if (state.leaves < ticket.price) {
+    showToast(`${t('leaves_available')}: ${state.leaves}. ${t('purchase')} cost: ${ticket.price}`);
+    return;
+  }
+  
+  state.leaves -= ticket.price;
+  const nameKey = `name_${currentLang}`;
+  const name = ticket[nameKey] || ticket.name_en;
+  
+  state.tickets.push({
+    id: selectedTicketId,
+    name: name,
+    icon: ticket.icon,
+    type: ticket.type,
+    leaves: ticket.leaves,
+    co2: ticket.co2,
+    purchasedAt: new Date().toLocaleString(),
+    status: 'active',
+  });
+  
+  saveState();
+  closeTicketModal();
+  renderTickets();
+  updateMyTickets();
+  updateDashboard();
+  showToast(`✓ ${name} purchased!`, 'success');
+}
+
+function updateMyTickets() {
+  const list = document.getElementById('my-tickets');
+  if (!state.tickets.length) {
+    list.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">${t('no_tickets')}</div>`;
+    return;
+  }
+  
+  list.innerHTML = state.tickets.slice(-5).map((ticket, idx) => `
+    <div class="purchased-ticket">
+      <div class="ticket-info">
+        <div class="ticket-info-name">${ticket.icon} ${ticket.name}</div>
+        <div class="ticket-info-date">${t('purchased_at')}: ${ticket.purchasedAt}</div>
+      </div>
+      <div class="ticket-status">${t(ticket.status)}</div>
+    </div>
+  `).join('');
+}
+
+function startJourney(ticketId = null) {
+  if (!state.tickets.length) {
+    showToast('No active tickets. Buy one first!');
+    return;
+  }
+  
+  const ticket = state.tickets[state.tickets.length - 1];
+  
+  journeyState = {
+    ticketId: ticket.id,
+    type: ticket.type,
+    startTime: Date.now(),
+    distanceKm: 0,
+    co2Saved: 0,
+    leavesEarned: 0,
+  };
+  journeyStartTime = Date.now();
+  
+  document.getElementById('journey-active').style.display = 'block';
+  document.getElementById('journey-idle').style.display = 'none';
+  document.getElementById('journey-mode').textContent = `🚗 Using: ${ticket.name}`;
+  
+  journeyTimerInterval = setInterval(() => {
+    if (!journeyState) return;
+    const elapsed = Math.floor((Date.now() - journeyStartTime) / 1000);
+    document.getElementById('journey-timer').textContent = 
+      Math.floor(elapsed/60).toString().padStart(2,'0') + ':' + (elapsed%60).toString().padStart(2,'0');
+  }, 1000);
+  
+  simulateJourney(ticket);
+  switchScreen('journey', document.querySelector('[onclick*="journey"]'));
+}
+
+function simulateJourney(ticket) {
+  let distance = 0;
+  const interval = setInterval(() => {
+    if (!journeyState) { clearInterval(interval); return; }
+    distance += 0.02 + Math.random() * 0.02;
+    journeyState.distanceKm = distance;
+    journeyState.leavesEarned = Math.floor(distance * ticket.leaves);
+    
+    updateJourneyUI();
+  }, 2000);
+}
+
+function updateJourneyUI() {
+  if (!journeyState) return;
+  document.getElementById('stat-dist').textContent = journeyState.distanceKm.toFixed(2);
+  document.getElementById('stat-leaves').textContent = journeyState.leavesEarned;
+}
+
+function endJourney() {
+  if (!journeyState) return;
+  
+  if (journeyTimerInterval) clearInterval(journeyTimerInterval);
+  
+  state.leaves += journeyState.leavesEarned;
+  state.totalCO2Saved += (journeyState.distanceKm * journeyState.co2Saved);
+  state.totalTrips += 1;
+  
+  const ticket = state.tickets.find(t => t.id === journeyState.ticketId);
+  if (ticket) {
+    ticket.status = 'used';
+  }
+  
+  saveState();
+  journeyState = null;
+  
+  document.getElementById('journey-active').style.display = 'none';
+  document.getElementById('journey-idle').style.display = 'flex';
+  
+  updateAllUI();
+  showToast('🎉 Journey complete! Check Dashboard.', 'success');
+}
+
+function renderRewards() {
+  const grid = document.getElementById('reward-grid');
+  grid.innerHTML = REWARDS.map(r => {
+    const titleKey = `title_${currentLang}`;
+    const title = r[titleKey] || r.title_en;
+    const can = state.leaves >= r.cost;
+    return `
+      <div class="reward-card ${!can ? 'locked' : ''}" onclick="${can ? `redeemReward('${r.id}')` : 'showToast(\'Need more leaves!\')'}">
+        <span class="reward-emoji">${r.emoji}</span>
+        <div class="reward-title">${title}</div>
+        <div class="reward-cost ${can ? 'can' : 'cant'}">🌿 ${r.cost}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function redeemReward(rewardId) {
+  const reward = REWARDS.find(r => r.id === rewardId);
+  if (!reward) return;
+  
+  if (state.leaves < reward.cost) {
+    showToast('Not enough leaves!');
+    return;
+  }
+  
+  state.leaves -= reward.cost;
+  const titleKey = `title_${currentLang}`;
+  const title = reward[titleKey] || reward.title_en;
+  
+  saveState();
+  updateAllUI();
+  showToast(`🎉 ${title} redeemed!`, 'success');
+}
+
+function updateAllUI() {
+  updateMyTickets();
+  updateDashboard();
+  updateRewardsBalance();
+}
+
+function updateDashboard() {
+  document.getElementById('dash-avatar').textContent = state.user.initials || '?';
+  document.getElementById('dash-name').textContent = state.user.name || 'Rider';
+  document.getElementById('dash-leaves').textContent = state.leaves;
+  document.getElementById('d-co2').textContent = state.totalCO2Saved.toFixed(1);
+  document.getElementById('d-trips').textContent = state.totalTrips;
+}
+
+function updateRewardsBalance() {
+  document.getElementById('rew-leaves').textContent = state.leaves;
+  renderRewards();
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+// Start
+init();
+</script>
+
+</body>
+</html>
